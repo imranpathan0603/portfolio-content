@@ -6,13 +6,17 @@ on:
       - main
 
 jobs:
-  trigger-sync:
+  trigger-portfolio-rebuild:
     runs-on: ubuntu-latest
-    if: vars.PORTFOLIO_SYNC_URL != ''
     steps:
-      - name: Trigger Portfolio Webhook Sync
+      - name: Dispatch GitHub Pages rebuild on imranpathan0603/portfolio
+        if: secrets.PORTFOLIO_DISPATCH_TOKEN != ''
         run: |
-          curl -X POST "${{ vars.PORTFOLIO_SYNC_URL }}" \
-            -H "Content-Type: application/json" \
-            -H "X-GitHub-Event: push" \
-            -d '{"source":"portfolio-content"}'
+          curl -sf -X POST "https://api.github.com/repos/imranpathan0603/portfolio/dispatches" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.PORTFOLIO_DISPATCH_TOKEN }}" \
+            -d '{"event_type":"content-updated"}'
+      - name: Fallback notice when dispatch token is not set
+        if: secrets.PORTFOLIO_DISPATCH_TOKEN == ''
+        run: |
+          echo "Push recorded. Portfolio auto-syncs on schedule (every 4h) or via Actions -> Run workflow on imranpathan0603/portfolio."

@@ -1,0 +1,18 @@
+name: Sync Portfolio Content
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  trigger-sync:
+    runs-on: ubuntu-latest
+    if: vars.PORTFOLIO_SYNC_URL != ''
+    steps:
+      - name: Trigger Portfolio Webhook Sync
+        run: |
+          curl -X POST "${{ vars.PORTFOLIO_SYNC_URL }}" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: push" \
+            -d '{"source":"portfolio-content"}'
